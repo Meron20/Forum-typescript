@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { useRepo } from "../repo";
 import type { QNAThread, Thread, User, Comment } from "../types";
 import { MessageCircle } from "lucide-react";
+import CommentItem from "./CommentItem";
+
 
 export default function ThreadDetail({
      thread,
@@ -16,12 +18,18 @@ export default function ThreadDetail({
 
     const [newComment, setNewComment] = useState("");
 
-    const comments = repo.state.comments.filter((c) => c.thread === thread.id )
+    const [editing, setEditing] = useState(false)
+    const [editTitle, serEditTitle] = useState(thread.title)
+    const [editDescription, setEditDescription] = useState(thread.description)
+
+    const comments: Comment [] = repo.state.comments.filter((c) => c.thread === thread.id )
 
     const isQNA = (thread as QNAThread).category === "QNA";
     const qna = isQNA ? (thread as QNAThread) : null
 
-
+    const rootComments: Comment[] = comments.filter((c) => !c.parentCommentId);
+    const getReplies =(commentId: number): Comment[] =>
+     comments.filter((c) => c.parentCommentId === commentId)
 
     const handleAddComment = () => {
         if(!currentUser) {
@@ -34,8 +42,20 @@ export default function ThreadDetail({
     repo.actions.addComment(thread.id, newComment, currentUser);
     setNewComment("")
 
-   
+
 };
+
+
+const handleSaveThreadEdit = () => {
+
+    if(!currentUser) return
+    if(currentUser.userName !== thread.creator.userName && currentUser.isModerator) return
+
+    const updatedThread = { ...thread, title: editTitle, description: editDescription};
+    repo.actions.updateThread(updatedThread)
+    setEditing(false)
+}
+
 
 const handleMarkAsAnswer = (commentId: number) => {
 
@@ -43,18 +63,10 @@ const handleMarkAsAnswer = (commentId: number) => {
     if(currentUser.userName !== thread.creator.userName) return
     if(!isQNA) return; 
 
-//     repo.actions.updateThread({
-//         ...thread,
-//         isAnswered: true,
-//         commentAnswerId: commentId,
-    
-//     } as QNAThread)
-// }
-
     const updatedThread: QNAThread = { ...qna!, isAnswered: true, commentAnswerId: commentId, };
     repo.actions.updateThread(updatedThread);
-};
 
+};
 
    
     return (
@@ -73,14 +85,56 @@ const handleMarkAsAnswer = (commentId: number) => {
 
                     {isQNA && qna?.isAnswered && (
                         <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-800 text-white">Besvarad</span>
+
                     )}
-                </h2>
+
+                  {currentUser &&
+                    (currentUser.userName === thread.creator.userName || currentUser.isModerator) &&
+                      !editing && (
+                      <button
+                       onClick={() => setEditing(true)}
+                       className="ml-4 text-xs text-green-600 hover:underline"
+                   >
+                      Redigera tråd
+                </button>
+                 )}
+             </h2>
                 <div className="text-xs text-gray-600 mt-1">
                     Skapad {new Date(thread.creationDate).toLocaleString()} av {thread.creator.userName}
                 </div>
-                <p className="mt-3 text-gray-600">
-                    {thread.description }
-                </p>
+                
+                {editing ? (
+                  <div className="mt-3 space-y-2">
+                        <input 
+                          value = {editTitle}
+                          onChange={(e) => serEditTitle(e.target.value)}
+                          className="w-full border rounded p-2 text-black"
+                         />
+
+                        <textarea
+                          value={editDescription}
+                          onChange={(e) => setEditDescription(e.target.value)}
+                          className="w-full border rounded p-2 text-black"
+                          />
+
+                    <div className="flex gap-2 mt-2">  
+                        <button
+                         onClick={handleSaveThreadEdit}
+                         className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700"
+                        > 
+                          Spara
+                        </button>
+                        <button
+                           onClick={() => setEditing(false)}
+                           className="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500"
+                        >
+                          Avbryt
+                        </button>
+                    </div>
+                 </div>
+                ) : (
+                 <p className="mt-3 text-gray-600">{thread.description } </p> 
+                )}
             </div>
 
             {/* Todo Add Comments and functions commentItem and commentform*/}
@@ -94,42 +148,35 @@ const handleMarkAsAnswer = (commentId: number) => {
                 ): (
 
                  <ul className="space-y-3">
-                    {comments.map((c: Comment) => {
-                        const isAnswer = qna?.commentAnswerId === c.id;
-                        return (
-                            <li key={c.id}>
-                                {isAnswer && (
-                                    <div className="bg-emerald-600 text-white text-xs px-2 py-1 rounded-t-lg inline-block mb-1">
-                                        Markerad som svar
-                                    </div>
-                                )}
-                                <div
-                                    className={`p-3 rounded-lg border ${
-                                        isAnswer ? "border-emerald-600 bg-emerald-50" : "border-gray-200"
-                                    }`}
-                                >
-                                    <p className="text-sm text-gray-700">{c.content}</p>
-                                    <span className="text-xs text-gray-500 ">{c.creator.userName}</span>
-
-                                    {!isAnswer &&
-                                        currentUser?.userName === thread.creator.userName &&
-                                        isQNA && (
-                                            <button
-                                                onClick={() => handleMarkAsAnswer(c.id)}
-                                                className="mt-2 text-xs text-blue-600 hover:underline pl-4"
-                                            >
-                                                Markera som svar
-                                            </button>
-                                        )}
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ul>
+                    {rootComments.map((c) => (
+                        <div key={c.id}>
+                          <CommentItem 
+                              key={c.id}
+                              c={c}
+                              qna={qna}
+                              currentUser={currentUser}
+                              thread={thread}
+                              repo={repo}
+                              handleMarkAsAnswer={ handleMarkAsAnswer}
+                        />             
+                        <ul className="ml-6 mt-2 space-y-2">
+                            {getReplies(c.id).map((reply) => (
+                            <CommentItem 
+                                key={reply.id}
+                                c={reply}
+                                qna={qna}
+                                currentUser={currentUser}
+                                thread={thread}
+                                repo={repo}
+                                handleMarkAsAnswer={ handleMarkAsAnswer}
+                          />                          
+                    ))}
+                 </ul>
+                </div>
+             ))}
+            </ul>
             )}
-
-                
-                 {currentUser && (
+              {currentUser && (
                     <div className="mt-4">
                         <textarea
                           value={newComment}

@@ -3,6 +3,8 @@ export type ThreadCategory = "THREAD" | "QNA"
 export type User = {
     userName: string
     password: string
+    isModerator: boolean;
+
 }
 export type RegisterUser = User & {
     confirmPassword: string;
@@ -28,4 +30,5 @@ export type Comment = {
     thread: number
     content: string
     creator: User
+    parentCommentId?: number
 }

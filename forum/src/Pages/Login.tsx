@@ -53,7 +53,7 @@ const Login: React.FC<LoginProps> = ({ repo, setCurrentUser }) => {
           type="text"
           value={formData.name}
           onChange={handleChange}
-          className="border p-2 rounded text-black"
+          className="border p-2 rounded text-gray"
         />
         {error.name && <p className="text-red-500 text-sm">{error.name}</p>}
 
@@ -63,7 +63,7 @@ const Login: React.FC<LoginProps> = ({ repo, setCurrentUser }) => {
           type="password"
           value={formData.password}
           onChange={handleChange}
-          className="border p-2 rounded text-black"
+          className="border p-2 rounded text-gray"
         />
         {error.password && <p className="text-red-500 text-sm">{error.password}</p>}
 

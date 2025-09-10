@@ -18,7 +18,7 @@ export function useRepo() {
         // Add Auth
     const register = (userName: string, password: string): User => {
     if (users.some((u) => u.userName === userName)) throw new Error("Användarnamn upptaget.");
-    const user: User = { userName, password };
+    const user: User = { userName, password, isModerator: false };
     setUsers([...users, user]);
     return user;
   };
@@ -50,12 +50,15 @@ const createThread = (
        return t
 }
 
-const addComment = (threadId: number, content: string, creator: User): Comment => {
+
+
+const addComment = (threadId: number, content: string, creator: User, parentCommentId?: number): Comment => {
     const comment: Comment = {
         id: seq.comment++,  
         thread: threadId,
         content,
-        creator
+        creator,
+        parentCommentId,
     };
     setComments((prev) => [comment, ...prev]);
     setSeq({ ...seq }); 
@@ -66,8 +69,12 @@ const updateThread = (updated: Thread | QNAThread) => {
     setThreads((prev) => prev.map((t) => (t.id === updated.id ? updated : t )))
 }
 
+const deleteComment = (commentId: number) => {
+    setComments((prev) => prev.filter((c) => c.id !== commentId))
+}
+
 return {
     state: {users, threads, comments, seq},
-    actions: { createThread, register, login, addComment, updateThread }
+    actions: { createThread, register, login, addComment, updateThread, deleteComment }
 } as const
 }

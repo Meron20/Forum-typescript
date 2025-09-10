@@ -54,19 +54,19 @@ const Register: React.FC<RegisterProps> = ({ repo, setCurrentUser }) => {
         {error.general && <p className="text-red-500">{error.general}</p>}
 
         <label htmlFor="name">Användarnamn</label>
-        <input id="name" type="text" value={formData.name} onChange={handleChange} className="border p-2 rounded text-black" />
+        <input id="name" type="text" value={formData.name} onChange={handleChange} className="border-black p-2 rounded text-white" />
         {error.name && <p className="text-red-500 text-sm">{error.name}</p>}
 
         <label htmlFor="email">Email</label>
-        <input id="email" type="text" value={formData.email} onChange={handleChange} className="border p-2 rounded text-black" />
+        <input id="email" type="text" value={formData.email} onChange={handleChange} className="border-black p-2 rounded text-white" />
         {error.email && <p className="text-red-500 text-sm">{error.email}</p>}
 
         <label htmlFor="password">Lösenord</label>
-        <input id="password" type="password" value={formData.password} onChange={handleChange} className="border p-2 rounded text-black" />
+        <input id="password" type="password" value={formData.password} onChange={handleChange} className="border-black p-2 rounded text-white" />
         {error.password && <p className="text-red-500 text-sm">{error.password}</p>}
 
         <label htmlFor="confirmPassword">Bekräfta lösenord</label>
-        <input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={handleChange} className="border p-2 rounded text-black" />
+        <input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={handleChange} className="border-black p-2 rounded text-white" />
         {error.confirmPassword && <p className="text-red-500 text-sm">{error.confirmPassword}</p>}
 
         <button type="submit" className="mt-4 bg-green-500 rounded p-2 hover:bg-green-600">
