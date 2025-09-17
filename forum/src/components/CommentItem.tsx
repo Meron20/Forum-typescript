@@ -56,12 +56,13 @@ export default function CommentItem ({
             <span className="text-xs text-gray-500">{c.creator.userName}</span>
 
 
-            <div className="mt-1 flex gap-2 text-xs">
+            <div className="mt-3 flex gap-2 justify-end">
                 {currentUser && (
                     <button
                         onClick={() => setReplying(!replying)}
-                        className="text-blue-600 hover:underline"
-                    > Svara
+                        className="px-3 py-1 text-xs border rounded border-blue-300 text-blue-600 hover:bg-blue-600 transtion bg-blue-500 text-white font-bold"
+                        >  
+                     Svara
                     </button>
                 )}
            
@@ -70,7 +71,7 @@ export default function CommentItem ({
                     currentUser.isModerator ||
                     currentUser.userName === thread.creator.userName) && (
                         <button onClick={() => repo.actions.deleteComment(c.id)}
-                        className="ml-2 text-xs text-red-600 hover:underline"
+                        className="px-3 py-1 text-xs border rounded border-red-300 text-red-600 hover:bg-red-600 transtion font-bold bg-red-500 text-white"
                         >  
                          Ta bort
                         </button>
@@ -83,8 +84,8 @@ export default function CommentItem ({
                         thread.category === "QNA" && (
                             <button 
                              onClick ={() => handleMarkAsAnswer(c.id)}
-                             className="mt-2 text-xs text-blue-600 hover:underline pl-4"
-                            >
+                             className="px-3 py-1 text-xs border  bg-green-600 text-white rounded border-emerald-300 text-emerald-600 hover:bg-emerald-600 transtion font-bold"
+                          >
                                 Markera som svar
 
                             </button>
@@ -101,7 +102,7 @@ export default function CommentItem ({
                               />
                               <button
                                 onClick={handleReply}
-                                className="mt-2 px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700"
+                                className="mt-2 px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-700  "
                               >
                                 Skicka svar
                               </button>

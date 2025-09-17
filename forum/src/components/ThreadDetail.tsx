@@ -93,7 +93,8 @@ const handleMarkAsAnswer = (commentId: number) => {
                       !editing && (
                       <button
                        onClick={() => setEditing(true)}
-                       className="ml-4 text-xs text-green-600 hover:underline"
+                       className="px-3 py-1 text-xs border rounded bg-blue-500 text-who
+                        border-blue-300 text-white hover:bg-blue-600 transtion"
                    >
                       Redigera tråd
                 </button>
@@ -120,15 +121,17 @@ const handleMarkAsAnswer = (commentId: number) => {
                     <div className="flex gap-2 mt-2">  
                         <button
                          onClick={handleSaveThreadEdit}
-                         className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700"
+                         className="px-3 py-1 text-xs border rounded border-green-300 text-emerald-600 hover:bg-emerald-50 transtion font-bold bg-green-500 text-white"
+                          
                         > 
                           Spara
                         </button>
                         <button
                            onClick={() => setEditing(false)}
-                           className="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500"
-                        >
-                          Avbryt
+                           className="px-3 py-1 text-xs border rounded border-red-300 text-red-600 hover:bg-red-600 transtion font-bold bg-red-500 text-white">
+                           
+                           Avbryt
+
                         </button>
                     </div>
                  </div>
@@ -186,7 +189,7 @@ const handleMarkAsAnswer = (commentId: number) => {
                         />
                         <button 
                           onClick={handleAddComment}
-                          className="mt-2 px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700"
+                          className="mt-2 px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 "
                           >Skicka
                         </button>
                     </div>
